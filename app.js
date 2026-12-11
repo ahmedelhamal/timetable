@@ -113,6 +113,9 @@
     var g = gradeObj();
     if (!state.grade || state.step === 'group') {
       $('pickerQ').textContent = state.step === 'group' ? 'انت في مجموعة كام؟' : 'انت في سنة كام؟';
+      $('pickerHint').textContent = state.step === 'group'
+        ? 'اختار مجموعتك وهتشوف مواعيدك وصفحات كل حصة'
+        : 'اختار صفك، وبعد كده مجموعتك';
       var items;
       if (state.step === 'group') {
         items = g.groups.map(function (name, i) {
@@ -142,10 +145,12 @@
       });
       $('picker').hidden = false;
       $('app').hidden = true;
+      document.body.classList.add('picking');
       return;
     }
     $('picker').hidden = true;
     $('app').hidden = false;
+    document.body.classList.remove('picking');
   }
 
   /* ---------- بلوك النهاردة ---------- */
@@ -210,10 +215,11 @@
     var g = gradeObj();
     var el = $('examLine');
     if (g.maths_exam_date) {
-      el.textContent = 'امتحان الرياضيات: ' + dayLabelOf(g.maths_exam_date);
+      el.innerHTML = '<span class="examline__main">امتحان الرياضيات: ' +
+        esc(dayLabelOf(g.maths_exam_date)) + '</span>';
       el.hidden = false;
     } else {
-      el.innerHTML = 'يوم امتحان الرياضيات لسه مش معلن' +
+      el.innerHTML = '<span class="examline__main">يوم امتحان الرياضيات لسه مش معلن</span>' +
         (WITH_LESSONS ? '' : '<span class="subline">صفحات الملزمة لسه مش معلنة</span>');
       el.hidden = false;
     }
@@ -226,13 +232,21 @@
     var examDate = g.maths_exam_date;
 
     var rows = sessions.map(function (s) {
+      var lbl = labelFor(s);
+      var kind = '';
+      if (lbl.indexOf('من صفحة') === 0) kind = 'pages';
+      else if (lbl === 'شرح في المنهج' || lbl === 'آخر حصة شرح') kind = 'lesson';
+      else if (!lbl) kind = 'quiet';
+      var isExam = !!(examDate && s.date === examDate);
+      var cls = 'day' + (isExam ? ' is-exam' : '') + (kind ? ' day--' + kind : '') +
+        (s.date === TODAY ? ' is-today' : '');
       return {
         date: s.date,
-        isExam: !!(examDate && s.date === examDate),
-        html: '<li class="day' + (examDate && s.date === examDate ? ' is-exam' : '') + '">' +
+        isExam: isExam,
+        html: '<li class="' + cls + '">' +
           '<span class="day__date">' + esc(shortDate(s.date_ar)) + '</span>' +
           '<span class="day__hour">' + esc(s.hour) + '</span>' +
-          (labelFor(s) ? '<span class="day__what">' + esc(labelFor(s)) + '</span>' : '<span></span>') + '</li>'
+          (lbl ? '<span class="day__what">' + esc(lbl) + '</span>' : '') + '</li>'
       };
     });
 
@@ -240,7 +254,7 @@
       rows.push({
         date: examDate,
         isExam: true,
-        html: '<li class="day is-exam">' +
+        html: '<li class="day is-exam day--exam">' +
           '<span class="day__date">' + esc(dayLabelOf(examDate)) + '</span>' +
           '<span class="day__hour"></span>' +
           '<span class="day__what">امتحان رياضيات</span></li>'
@@ -248,9 +262,44 @@
     }
 
     rows.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-    var html = rows.map(function (r) { return r.html; }).join('');
+    var html = rows.map(function (r, i) {
+      return r.html.replace('<li class="', '<li style="--i:' + Math.min(i, 12) + '" class="');
+    }).join('');
     html += '<li class="done">خلصت حصص المراجعة ✓</li>';
     $('daysList').innerHTML = html;
+    revealRows();
+    renderProgress(sessions);
+  }
+
+  /* تظهر الصفوف واحدة ورا التانية مع السكرول */
+  function revealRows() {
+    var rows = $('daysList').querySelectorAll('.day');
+    if (!('IntersectionObserver' in window)) {
+      for (var i = 0; i < rows.length; i++) rows[i].classList.add('is-in');
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
+    for (var j = 0; j < rows.length; j++) io.observe(rows[j]);
+  }
+
+  /* خط المراجعة */
+  function renderProgress(sessions) {
+    var el = $('progress');
+    if (!el) return;
+    var done = 0;
+    sessions.forEach(function (s) { if (s.date < TODAY) done++; });
+    var total = sessions.length;
+    if (!total) { el.innerHTML = ''; return; }
+    var pct = Math.round((done / total) * 100);
+    el.innerHTML = '<div class="progress__top"><span>خط المراجعة</span>' +
+      '<b>' + done + ' من ' + total + ' حصة</b></div>' +
+      '<div class="progress__track"><div class="progress__fill" id="progFill"></div></div>';
+    var fill = $('progFill');
+    if (fill) setTimeout(function () { fill.style.width = pct + '%'; }, 60);
   }
 
   function renderNotice() {
@@ -258,11 +307,12 @@
     var from = shortDate(daysOfGrade()[0].date_ar);
     var txt;
     if (g.maths_exam_date) {
-      txt = 'الجدول من ' + from + ' لحد امتحان الرياضيات · ' + dayLabelOf(g.maths_exam_date);
+      txt = 'الجدول من ' + esc(from) + ' لحد امتحان الرياضيات' +
+        '<span class="nowrap">&nbsp;·&nbsp;' + esc(dayLabelOf(g.maths_exam_date)) + '</span>';
     } else {
-      txt = 'الجدول من ' + from + ' لحد آخر حصة مراجعة';
+      txt = 'الجدول من ' + esc(from) + ' لحد آخر حصة مراجعة';
     }
-    $('notice').textContent = txt;
+    $('notice').innerHTML = txt;
   }
 
   function renderBar() {
@@ -284,6 +334,13 @@
 
   function render() {
     WITH_LESSONS = state.grade ? hasLessons(state.grade) : false;
+    if (state.grade) {
+      for (var ai = 0; ai < T.grades.length; ai++) {
+        if (T.grades[ai].name === state.grade) document.body.setAttribute('data-accent', String(ai + 1));
+      }
+    } else {
+      document.body.removeAttribute('data-accent');
+    }
     if (!state.grade || state.step !== 'ready') {
       renderPicker();
       return;
