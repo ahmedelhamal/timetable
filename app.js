@@ -201,9 +201,11 @@
       var les = lessonFor(day.date, liveSlots[0]) || {};
       var from = les.from_page, to = les.to_page, ans = les.answers_url;
       html += '<div class="today__box">';
-      html += '<div class="today__row">' + (from && to
-        ? '<span>من صفحة ' + esc(from) + ' لصفحة ' + esc(to) + '</span>'
-        : '<span>من صفحة … لصفحة …</span><span class="ph">هيتحدد قريب</span>') + '</div>';
+      var pagesRow;
+      if (from && to) pagesRow = '<span>من صفحة ' + esc(from) + ' لصفحة ' + esc(to) + '</span>';
+      else if (les.note) pagesRow = '<span>' + esc(les.note) + '</span>';
+      else pagesRow = '<span>من صفحة … لصفحة …</span><span class="ph">هيتحدد قريب</span>';
+      html += '<div class="today__row">' + pagesRow + '</div>';
       html += '<div class="today__row"><span>أجوبة النهاردة</span>' +
         (ans ? '<a class="today__link" href="' + esc(ans) + '" target="_blank" rel="noopener">افتح</a>' : '<span class="ph">لسه</span>') +
         '</div>';
