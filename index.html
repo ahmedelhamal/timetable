@@ -8,9 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
+
+<div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
 
 <header class="head">
   <p class="brand">مستر أحمد خليفة · رياضيات</p>
@@ -24,6 +26,7 @@
   <section id="picker" class="picker">
     <h2 class="picker__q" id="pickerQ">انت في سنة كام؟</h2>
     <div class="picker__grid" id="pickerGrid"></div>
+    <p class="hint" id="pickerHint"></p>
   </section>
 
   <section id="app" hidden>
@@ -36,13 +39,15 @@
 
     <p class="examline" id="examLine"></p>
 
+    <div class="progress" id="progress"></div>
+
     <ul class="days" id="daysList"></ul>
   </section>
 
 </main>
 
-<script src="data.js?v=6"></script>
-<script src="lessons.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data.js?v=8"></script>
+<script src="lessons.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
