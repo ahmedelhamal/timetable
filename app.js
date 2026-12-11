@@ -1,7 +1,8 @@
 (function () {
   var T = window.TIMETABLE;
   var L = window.LESSONS || {};
-  var state = { grade: null };
+
+  var state = { grade: null, group: null, step: 'grade' };
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -32,9 +33,9 @@
     }
   }
   function shortDate(dateAr) { return String(dateAr || '').replace(' 2027', '').replace(' 2026', ''); }
-  function hourNum(h) {
-    var m = /^(\d+)/.exec(String(h || ''));
-    return m ? parseInt(m[1], 10) : 99;
+  function dayMonth(dateAr) {
+    var t = shortDate(dateAr).split(' ');
+    return t.slice(1).join(' ');
   }
 
   var TODAY = (function () {
@@ -54,79 +55,72 @@
     }
     return false;
   }
+  function lessonOf(date, group) {
+    return L[date + '|' + state.grade + '|' + group] || null;
+  }
 
-  var WITH_LESSONS = false;
-  var MAP = {};
-
-  /* حصص كل مجموعة بالترتيب + رقم كل حصة */
-  function buildMap() {
-    var g = gradeObj();
-    var out = {};
-    g.groups.forEach(function (gr) {
-      var list = [];
-      daysOfGrade().forEach(function (d) {
-        var slot = null;
-        for (var i = 0; i < d.slots.length; i++) {
-          var s = d.slots[i];
-          if (s.group !== gr) continue;
-          if (s.type !== 'حصة' && s.moved_to) continue; /* حصة اتنقلت من اليوم ده */
-          slot = s;
-          break;
-        }
-        if (slot) list.push({ date: d.date, hour: slot.hour });
-      });
-      var m = {};
-      list.forEach(function (s, i) { m[s.date] = { date: s.date, hour: s.hour, no: i + 1 }; });
-      out[gr] = m;
+  /* حصص المجموعة بالترتيب + رقم كل حصة */
+  function sessionsFor(group) {
+    var out = [];
+    daysOfGrade().forEach(function (d) {
+      var slot = null;
+      for (var i = 0; i < d.slots.length; i++) {
+        var s = d.slots[i];
+        if (s.group !== group) continue;
+        if (s.type !== 'حصة' && s.moved_to) continue; // حصة اتنقلت من اليوم ده
+        slot = s;
+        break;
+      }
+      if (slot) out.push({ date: d.date, date_ar: d.date_ar, hour: slot.hour });
     });
+    out.forEach(function (s, i) { s.no = i + 1; });
     return out;
   }
 
-  function labelOf(session, gr) {
+  var WITH_LESSONS = false;
+
+  function labelFor(session) {
     if (!WITH_LESSONS) return '';
-    if (session.no <= 3) return session.no === 3 ? 'آخر حصة شرح' : 'شرح في المنهج';
-    var les = L[session.date + '|' + state.grade + '|' + gr];
+    if (session.no <= 3) {
+      return session.no === 3 ? 'آخر حصة شرح' : 'شرح في المنهج';
+    }
+    var les = lessonOf(session.date, state.group);
     if (les && les.from_page && les.to_page) {
       return 'من صفحة ' + les.from_page + ' لصفحة ' + les.to_page;
     }
     return 'الصفحات لسه';
   }
 
-  /* مواعيد يوم واحد مدمجة: كل ميعاد أو أكتر ليه نفس الصفحات = سطر واحد */
-  function entriesFor(date) {
-    var g = gradeObj();
-    var buckets = [];
-    g.groups.forEach(function (gr) {
-      var s = MAP[gr] && MAP[gr][date];
-      if (!s) return;
-      var lbl = labelOf(s, gr);
-      var b = null;
-      for (var i = 0; i < buckets.length; i++) if (buckets[i].label === lbl) { b = buckets[i]; break; }
-      if (!b) { b = { label: lbl, hours: [] }; buckets.push(b); }
-      b.hours.push(s.hour);
-    });
-    buckets.forEach(function (b) {
-      b.hours.sort(function (x, y) { return hourNum(x) - hourNum(y); });
-    });
-    buckets.sort(function (a, b) { return hourNum(a.hours[0]) - hourNum(b.hours[0]); });
-    return buckets;
-  }
-
-  function hoursText(hours) { return hours.join(' و'); }
-
-  /* ---------- اختيار السنة ---------- */
+  /* ---------- اختيار السنة / المجموعة ---------- */
   function renderPicker() {
-    if (!state.grade) {
-      $('pickerQ').textContent = 'انت في سنة كام؟';
-      $('pickerGrid').className = 'picker__grid' + (T.grades.length === 3 ? ' is-3' : '');
-      $('pickerGrid').innerHTML = T.grades.map(function (x) {
-        return '<button class="gbtn" type="button" data-v="' + esc(x.name) + '">' + esc(x.name) + '</button>';
+    var g = gradeObj();
+    if (!state.grade || state.step === 'group') {
+      $('pickerQ').textContent = state.step === 'group' ? 'انت في مجموعة كام؟' : 'انت في سنة كام؟';
+      var items;
+      if (state.step === 'group') {
+        items = g.groups.map(function (name, i) {
+          return { label: 'مجموعة ' + (i + 1), value: name };
+        });
+      } else {
+        items = T.grades.map(function (x) { return { label: x.name, value: x.name }; });
+      }
+      $('pickerGrid').className = 'picker__grid' + (items.length === 3 ? ' is-3' : '');
+      $('pickerGrid').innerHTML = items.map(function (it) {
+        return '<button class="gbtn" type="button" data-v="' + esc(it.value) + '">' + esc(it.label) + '</button>';
       }).join('');
       $('pickerGrid').querySelectorAll('.gbtn').forEach(function (b) {
         b.addEventListener('click', function () {
-          state.grade = b.getAttribute('data-v');
+          var v = b.getAttribute('data-v');
+          if (state.step === 'group') {
+            state.group = v;
+            state.step = 'ready';
+          } else {
+            state.grade = v;
+            var gr = gradeObj();
+            if (gr.groups.length > 1) { state.step = 'group'; }
+            else { state.group = gr.groups[0]; state.step = 'ready'; }
+          }
           render();
-          window.scrollTo({ top: 0 });
         });
       });
       $('picker').hidden = false;
@@ -140,7 +134,11 @@
   /* ---------- بلوك النهاردة ---------- */
   function renderToday() {
     var g = gradeObj();
-    var entries = entriesFor(TODAY);
+    var sessions = sessionsFor(state.group);
+    var byDate = {};
+    sessions.forEach(function (s) { byDate[s.date] = s; });
+
+    var todaySession = byDate[TODAY];
     var examDate = g.maths_exam_date;
     var html = '';
 
@@ -154,30 +152,22 @@
     } else if (examDate && TODAY === examDate) {
       html += '<p class="today__main" style="margin-top:14px">امتحان الرياضيات</p>';
       html += '<p class="today__sub">' + esc(dayLabelOf(TODAY)) + ' — بالتوفيق</p>';
-    } else if (entries.length === 1) {
-      var e = entries[0];
-      html += '<p class="today__hour">' + esc(hoursText(e.hours)) + '</p>';
-      if (e.label) html += '<p class="today__main">' + esc(e.label) + '</p>';
+    } else if (todaySession) {
+      html += '<p class="today__hour">' + esc(todaySession.hour) + '</p>';
+      var lbl = labelFor(todaySession);
+      if (lbl) html += '<p class="today__main">' + esc(lbl) + '</p>';
       else html += '<p class="today__sub">الصفحات لسه تتحط</p>';
-    } else if (entries.length > 1) {
-      html += '<div class="today__slots">' + entries.map(function (x) {
-        return '<div class="tentry">' +
-          '<span class="tentry__hour">' + esc(hoursText(x.hours)) + '</span>' +
-          (x.label ? '<span class="tentry__what">' + esc(x.label) + '</span>' : '') +
-          '</div>';
-      }).join('') + '</div>';
     } else {
       html += '<p class="today__main" style="margin-top:14px">مفيش حصة النهاردة</p>';
     }
 
-    /* بكرة */
+    // بكرة
     var tmr = addDays(TODAY, 1);
-    var tEntries = entriesFor(tmr);
+    var tmrSession = byDate[tmr];
     var tmrText;
-    if (tEntries.length) {
-      tmrText = 'بكرة: ' + tEntries.map(function (x) {
-        return hoursText(x.hours) + (x.label ? ' · ' + x.label : '');
-      }).join('  —  ');
+    if (tmrSession) {
+      var tlbl = labelFor(tmrSession);
+      tmrText = 'بكرة الساعة ' + tmrSession.hour + (tlbl ? ' · ' + tlbl : '');
     } else if (examDate && tmr === examDate) {
       tmrText = 'بكرة: امتحان الرياضيات';
     } else {
@@ -204,45 +194,39 @@
     var el = $('examLine');
     if (g.maths_exam_date) {
       el.textContent = 'امتحان الرياضيات: ' + dayLabelOf(g.maths_exam_date);
+      el.hidden = false;
     } else {
       el.innerHTML = 'يوم امتحان الرياضيات لسه مش معلن' +
         (WITH_LESSONS ? '' : '<span class="subline">صفحات الملزمة لسه مش معلنة</span>');
+      el.hidden = false;
     }
-    el.hidden = false;
   }
 
   /* ---------- قائمة الأيام ---------- */
   function renderDays() {
     var g = gradeObj();
+    var sessions = sessionsFor(state.group);
     var examDate = g.maths_exam_date;
-    var rows = [];
-    var hasExamRow = false;
 
-    daysOfGrade().forEach(function (d) {
-      var entries = entriesFor(d.date);
-      if (!entries.length) return;
-      var isExam = !!(examDate && d.date === examDate);
-      if (isExam) hasExamRow = true;
-      rows.push({
-        date: d.date,
-        html: '<li class="day' + (isExam ? ' is-exam' : '') + '">' +
-          '<span class="day__date">' + esc(shortDate(d.date_ar)) + '</span>' +
-          '<span class="day__slots">' + entries.map(function (x) {
-            return '<span class="slot">' +
-              '<span class="slot__hour">' + esc(hoursText(x.hours)) + '</span>' +
-              (x.label ? '<span class="slot__what">' + esc(x.label) + '</span>' : '') +
-              '</span>';
-          }).join('') + '</span></li>'
-      });
+    var rows = sessions.map(function (s) {
+      return {
+        date: s.date,
+        isExam: !!(examDate && s.date === examDate),
+        html: '<li class="day' + (examDate && s.date === examDate ? ' is-exam' : '') + '">' +
+          '<span class="day__date">' + esc(shortDate(s.date_ar)) + '</span>' +
+          '<span class="day__hour">' + esc(s.hour) + '</span>' +
+          (labelFor(s) ? '<span class="day__what">' + esc(labelFor(s)) + '</span>' : '<span></span>') + '</li>'
+      };
     });
 
-    if (examDate && !hasExamRow) {
+    if (examDate && !sessions.some(function (s) { return s.date === examDate; })) {
       rows.push({
         date: examDate,
+        isExam: true,
         html: '<li class="day is-exam">' +
           '<span class="day__date">' + esc(dayLabelOf(examDate)) + '</span>' +
-          '<span class="day__slots"><span class="slot">' +
-          '<span class="slot__what">امتحان رياضيات</span></span></span></li>'
+          '<span class="day__hour"></span>' +
+          '<span class="day__what">امتحان رياضيات</span></li>'
       });
     }
 
@@ -257,30 +241,36 @@
     var from = shortDate(daysOfGrade()[0].date_ar);
     var txt;
     if (g.maths_exam_date) {
-      txt = 'الجدول من ' + from + ' لحد امتحان الرياضيات' +
-        '<span class="nowrap">&nbsp;·&nbsp;' + esc(dayLabelOf(g.maths_exam_date)) + '</span>';
+      txt = 'الجدول من ' + from + ' لحد امتحان الرياضيات · ' + dayLabelOf(g.maths_exam_date);
     } else {
       txt = 'الجدول من ' + from + ' لحد آخر حصة مراجعة';
     }
-    $('notice').innerHTML = txt;
+    $('notice').textContent = txt;
   }
 
   function renderBar() {
-    $('barWho').textContent = state.grade;
+    var g = gradeObj();
+    var label = state.grade;
+    if (g.groups.length > 1 && state.group) {
+      var idx = g.groups.indexOf(state.group) + 1;
+      label += ' · مجموعة ' + idx;
+    }
+    $('barWho').textContent = label;
     $('backBtn').onclick = function () {
+      state.step = 'grade';
       state.grade = null;
+      state.group = null;
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
   }
 
   function render() {
-    if (!state.grade) {
+    WITH_LESSONS = state.grade ? hasLessons(state.grade) : false;
+    if (!state.grade || state.step !== 'ready') {
       renderPicker();
       return;
     }
-    WITH_LESSONS = hasLessons(state.grade);
-    MAP = buildMap();
     renderPicker();
     renderNotice();
     renderBar();
@@ -289,12 +279,26 @@
     renderDays();
   }
 
-  /* اللينك الأساسي بيفتح على سؤال الصف دايمًا — الاختصار ?g=N بس لما يكون في اللينك */
-  try { localStorage.removeItem('mt.v8.sel'); localStorage.removeItem('mt.v9.grade'); } catch (e) {}
+  /* اللينك الأساسي بيفتح على سؤال الصف دايمًا — من غير حفظ لآخر اختيار */
+  try {
+    localStorage.removeItem('mt.v8.sel');
+    localStorage.removeItem('mt.v9.grade');
+  } catch (e) {}
+
   var qg = /[?&]g=(\d+)/.exec(location.search || '');
   if (qg) {
     var gi = parseInt(qg[1], 10) - 1;
-    if (T.grades[gi]) state.grade = T.grades[gi].name;
+    if (T.grades[gi]) {
+      state.grade = T.grades[gi].name;
+      state.group = T.grades[gi].groups.length > 1 ? null : T.grades[gi].groups[0];
+      state.step = state.group ? 'ready' : 'group';
+    }
+  }
+  var qgr = /[?&]m=(\d+)/.exec(location.search || '');
+  if (qgr && state.grade) {
+    var gobj = gradeObj();
+    var mi = parseInt(qgr[1], 10) - 1;
+    if (gobj && gobj.groups[mi]) { state.group = gobj.groups[mi]; state.step = 'ready'; }
   }
   render();
 })();
