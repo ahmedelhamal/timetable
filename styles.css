@@ -179,9 +179,9 @@ body{
 }
 .day{
   display:grid;
-  grid-template-columns:1fr auto auto;
+  grid-template-columns:auto auto minmax(0,1fr);
   align-items:center;
-  gap:8px;
+  gap:6px 10px;
   padding:15px 14px;
   border-bottom:1px solid #f2eee7;
 }
@@ -194,7 +194,14 @@ body{
   color:var(--brand);
   white-space:nowrap;
 }
-.day__what{font-size:15px;font-weight:700;white-space:nowrap}
+.day__what{
+  font-size:15px;
+  font-weight:700;
+  line-height:1.45;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:break-word;
+}
 .day__what.is-quiet{color:var(--muted);font-weight:600}
 .day.is-exam{background:var(--exam-soft)}
 .day.is-exam .day__hour{color:var(--exam)}
@@ -206,6 +213,32 @@ body{
   font-size:15px;
   font-weight:700;
   color:var(--muted);
+}
+
+/* على الشاشات الضيقة: اليوم والميعاد في سطر، والصفحات في سطر تحته */
+@media (max-width:399px){
+  .day{
+    grid-template-columns:1fr auto;
+    row-gap:3px;
+  }
+  .day__date{grid-column:1;grid-row:1}
+  .day__hour{grid-column:2;grid-row:1}
+  .day__what{
+    grid-column:1/-1;
+    grid-row:2;
+    font-size:14px;
+    text-align:right;
+  }
+  .today__hour{font-size:36px}
+  .today__main{font-size:22px}
+}
+
+@media (max-width:359px){
+  .day__date{font-size:14px}
+  .day__hour{font-size:14px}
+  .day__what{font-size:14px}
+  .today__hour{font-size:34px}
+  .today__main{font-size:22px}
 }
 
 @media (min-width:520px){
