@@ -59,19 +59,34 @@
     return L[date + '|' + state.grade + '|' + group] || null;
   }
 
+  function hourNum(h) {
+    var m = /^(\d+)/.exec(String(h || ''));
+    return m ? parseInt(m[1], 10) : 99;
+  }
+
+  /* لو المجموعة ليها أكتر من ميعاد في نفس اليوم (بلوك متواصل) نعرض من أول لآخر ميعاد */
+  function hourText(hours) {
+    var hs = hours.slice().sort(function (a, b) { return hourNum(a) - hourNum(b); });
+    if (hs.length === 1) return hs[0];
+    var contiguous = true;
+    for (var i = 1; i < hs.length; i++) {
+      if (hourNum(hs[i]) !== hourNum(hs[i - 1]) + 1) { contiguous = false; break; }
+    }
+    return contiguous ? hs[0] + '–' + hs[hs.length - 1] : hs.join(' و');
+  }
+
   /* حصص المجموعة بالترتيب + رقم كل حصة */
   function sessionsFor(group) {
     var out = [];
     daysOfGrade().forEach(function (d) {
-      var slot = null;
+      var hours = [];
       for (var i = 0; i < d.slots.length; i++) {
         var s = d.slots[i];
         if (s.group !== group) continue;
         if (s.type !== 'حصة' && s.moved_to) continue; // حصة اتنقلت من اليوم ده
-        slot = s;
-        break;
+        hours.push(s.hour);
       }
-      if (slot) out.push({ date: d.date, date_ar: d.date_ar, hour: slot.hour });
+      if (hours.length) out.push({ date: d.date, date_ar: d.date_ar, hour: hourText(hours) });
     });
     out.forEach(function (s, i) { s.no = i + 1; });
     return out;
@@ -80,13 +95,15 @@
   var WITH_LESSONS = false;
 
   function labelFor(session) {
+    /* لو في صفحات محددة لليوم ده في lessons.js هي اللي تظهر، حتى لو من أول أيام المنهج */
+    var les = lessonOf(session.date, state.group);
+    if (les && les.note) return les.note;
+    if (les && les.from_page && les.to_page) {
+      return 'من صفحة ' + les.from_page + ' لصفحة ' + les.to_page;
+    }
     if (!WITH_LESSONS) return '';
     if (session.no <= 3) {
       return session.no === 3 ? 'آخر حصة شرح' : 'شرح في المنهج';
-    }
-    var les = lessonOf(session.date, state.group);
-    if (les && les.from_page && les.to_page) {
-      return 'من صفحة ' + les.from_page + ' لصفحة ' + les.to_page;
     }
     return 'الصفحات لسه';
   }
