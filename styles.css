@@ -1,1 +1,427 @@
+:root{
+  --bg:#f6f4f0;
+  --card:#ffffff;
+  --ink:#1b2130;
+  --muted:#6c7484;
+  --line:#e7e2da;
+  --brand:#0e7c6b;
+  --brand-soft:#e5f4f0;
+  --exam:#5a3fc0;
+  --exam-soft:#eee9fd;
+  --exam-line:#d5c9fb;
+  --maths:#3f2a9e;
+  --maths-soft:#e2dafb;
+  --holiday:#9a5b06;
+  --holiday-soft:#fdf2df;
+  --done:#8b93a1;
+  --done-soft:#f1f2f4;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(27,33,48,.06),0 8px 24px rgba(27,33,48,.05);
+}
 
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  padding-bottom:32px;
+}
+
+/* ---------- رأس الصفحة ---------- */
+.site-head{
+  padding:22px 18px 18px;
+  text-align:center;
+  background:linear-gradient(180deg,#ffffff 0%,rgba(255,255,255,0) 100%);
+}
+.brand{
+  margin:0 0 6px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.04em;
+  color:var(--brand);
+}
+.site-head h1{
+  margin:0;
+  font-size:24px;
+  font-weight:800;
+  line-height:1.35;
+}
+.sub{
+  margin:4px 0 0;
+  font-size:13px;
+  color:var(--muted);
+}
+
+body.has-grade .site-head{padding:14px 18px 12px}
+body.has-grade .site-head h1{font-size:19px}
+body.has-grade .sub{display:none}
+
+.wrap{
+  max-width:640px;
+  margin:0 auto;
+  padding:0 14px;
+}
+
+/* ---------- اختيار السنة ---------- */
+.picker{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:20px 16px 18px;
+  margin-top:6px;
+}
+.picker__q{
+  margin:0;
+  font-size:21px;
+  font-weight:800;
+  text-align:center;
+}
+.picker__hint{
+  margin:6px 0 16px;
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+}
+.picker__grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.grade-btn{
+  font-family:inherit;
+  font-size:15px;
+  font-weight:700;
+  color:var(--ink);
+  background:#fbfaf8;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:14px 8px 12px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  transition:transform .12s ease,border-color .12s ease,background .12s ease;
+}
+.grade-btn span{
+  font-size:11px;
+  font-weight:600;
+  color:var(--muted);
+}
+.grade-btn:active{transform:scale(.98)}
+.grade-btn:hover{border-color:var(--brand);background:var(--brand-soft)}
+.grade-btn:focus-visible{outline:3px solid var(--brand-soft);outline-offset:2px;border-color:var(--brand)}
+
+/* ---------- شريط علوي ---------- */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0 -14px 12px;
+  padding:10px 14px;
+  background:rgba(246,244,240,.94);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.topbar__grade{
+  font-size:15px;
+  font-weight:800;
+}
+.topbar__grade small{
+  display:block;
+  font-size:11px;
+  font-weight:600;
+  color:var(--muted);
+}
+.topbar__change{
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  color:var(--brand);
+  background:var(--brand-soft);
+  border:1px solid #cfe8e2;
+  border-radius:999px;
+  padding:7px 13px;
+  cursor:pointer;
+}
+
+/* ---------- بلوك النهاردة ---------- */
+.today{
+  background:linear-gradient(160deg,#0e7c6b 0%,#0b6659 100%);
+  color:#fff;
+  border-radius:20px;
+  padding:16px 16px 14px;
+  box-shadow:0 6px 20px rgba(14,124,107,.22);
+}
+.today__top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12px;
+  font-weight:700;
+  opacity:.9;
+}
+.today__title{
+  margin:8px 0 2px;
+  font-size:19px;
+  font-weight:800;
+  line-height:1.4;
+}
+.today__meta{
+  margin:0;
+  font-size:13px;
+  opacity:.92;
+}
+.today__box{
+  margin-top:12px;
+  display:grid;
+  gap:8px;
+}
+.today__row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:12px;
+  padding:10px 12px;
+  font-size:13px;
+  font-weight:600;
+}
+.today__row b{font-weight:800}
+.hours{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.hchip{
+  display:inline-block;
+  background:rgba(255,255,255,.22);
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:9px;
+  padding:1px 9px;
+  font-size:14px;
+  font-weight:800;
+  line-height:1.7;
+}
+.today__next{margin-top:10px}
+.today__row .ph{opacity:.75;font-weight:600}
+.today__link{
+  color:#fff;
+  text-decoration:none;
+  font-weight:800;
+  border-bottom:1px solid rgba(255,255,255,.6);
+}
+
+/* ---------- الامتحانات ---------- */
+.exams{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:14px 16px;
+  margin-top:12px;
+}
+.exams h2{
+  margin:0 0 8px;
+  font-size:15px;
+  font-weight:800;
+}
+.exams ul{
+  margin:0;
+  padding:0;
+  list-style:none;
+  display:grid;
+  gap:7px;
+}
+.exams li{
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  align-items:flex-start;
+  font-size:13.5px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:#faf9f7;
+  border:1px solid var(--line);
+}
+.exams li.is-maths{
+  background:var(--maths-soft);
+  border-color:#cfc2f7;
+}
+.exams li b{font-weight:800;white-space:nowrap}
+.exams li span{color:var(--muted);font-size:12.5px}
+.exams li.is-maths span{color:#4a3a8f}
+.exams .note{
+  margin:10px 0 0;
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* ---------- دليل الألوان ---------- */
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  margin:14px 2px 10px;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.legend i{
+  display:inline-block;
+  width:9px;
+  height:9px;
+  border-radius:3px;
+  margin-inline-end:4px;
+  vertical-align:middle;
+}
+
+/* ---------- الخط الزمني ---------- */
+.week{margin-top:14px}
+.week__head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  padding:0 4px 6px;
+}
+.week__title{
+  font-size:13.5px;
+  font-weight:800;
+}
+.week__count{
+  font-size:11.5px;
+  color:var(--muted);
+}
+.week__exam{
+  margin:0 0 8px;
+  padding:9px 12px;
+  border-radius:11px;
+  background:var(--holiday-soft);
+  border:1px solid #f0dcb8;
+  color:#6b4008;
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1.55;
+}
+
+.days{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.day{
+  display:grid;
+  grid-template-columns:4.6rem 1fr;
+  gap:10px;
+  padding:11px 13px;
+  border-bottom:1px solid #f0ece5;
+}
+.day:last-child{border-bottom:0}
+.day__date{display:flex;flex-direction:column;line-height:1.35}
+.day__wd{font-size:12.5px;font-weight:700}
+.day__num{font-size:11.5px;color:var(--muted)}
+.day__body{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+.badge{
+  font-size:11px;
+  font-weight:800;
+  border-radius:999px;
+  padding:3px 9px;
+  white-space:nowrap;
+}
+.badge--class{background:var(--brand-soft);color:#0a5e51}
+.badge--exam{background:var(--exam-soft);color:var(--exam)}
+.badge--maths{background:var(--maths-soft);color:var(--maths)}
+.badge--holiday{background:var(--holiday-soft);color:var(--holiday)}
+.badge--done{background:var(--done-soft);color:var(--done)}
+.badge--none{background:#f4f4f5;color:#7b8390}
+
+.slot{
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:2px 6px;
+  font-size:13px;
+  font-weight:700;
+  background:#f8f7f5;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:3px 9px;
+}
+.slot__hour{font-weight:800}
+.slot__group{font-size:12.5px;font-weight:700}
+.slot__sep{color:#b8b2a8;font-weight:700}
+.slot--moved{
+  background:#fffdf6;
+  border:1.5px dashed #d9b768;
+}
+.slot__note{
+  flex:1 0 100%;
+  font-size:10.5px;
+  font-weight:600;
+  color:var(--holiday);
+  margin-top:1px;
+}
+.exam-line{
+  width:100%;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--exam);
+}
+.exam-line small{color:var(--muted);font-weight:600}
+.muted{font-size:12.5px;color:var(--muted)}
+
+/* حالات اليوم */
+.day--exam{background:#fcfaff}
+.day--holiday{background:#fffcf5}
+.day--done .day__wd,
+.day--done .day__num{color:var(--done)}
+
+.site-foot{
+  max-width:640px;
+  margin:22px auto 0;
+  padding:0 16px;
+  text-align:center;
+  font-size:11.5px;
+  color:#9aa1ad;
+}
+
+@media (min-width:560px){
+  .site-head h1{font-size:28px}
+  .picker__grid{grid-template-columns:repeat(3,1fr)}
+  .day{grid-template-columns:5.4rem 1fr}
+}
+
+/* ---------- شرائح المجموعة ---------- */
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  margin:10px 0 12px;
+}
+.chips__label{font-size:11.5px;font-weight:700;color:var(--muted)}
+.chip{
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  padding:6px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink);
+  cursor:pointer;
+}
+.chip.is-on{background:var(--brand);border-color:var(--brand);color:#fff}
+.day--today{background:#f3faf8;box-shadow:inset 3px 0 0 var(--brand)}
+.day--today .day__wd{color:var(--brand)}
