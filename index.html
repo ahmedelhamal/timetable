@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e7c6b">
-<title>جدول مراجعة الرياضيات — الترم الأول 2026/2027</title>
-<meta name="description" content="جدول مراجعة الرياضيات للترم الأول 2026/2027 — اختار سنتك وشوف أيامك وامتحاناتك.">
+<title>جدول مراجعة الرياضيات — مستر أحمد خليفة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -13,44 +12,34 @@
 </head>
 <body>
 
-<header class="site-head">
+<header class="head">
   <p class="brand">مستر أحمد خليفة · رياضيات</p>
-  <h1>جدول مراجعة الرياضيات</h1>
-  <p class="sub">الترم الأول 2026 / 2027</p>
+  <h1>جدول المراجعة</h1>
 </header>
 
 <main class="wrap">
 
-  <!-- اختيار السنة -->
-  <section class="picker" id="picker">
-    <h2 class="picker__q">انت في سنة كام؟</h2>
-    <p class="picker__hint">اختار مرحلتك وهتلاقي جدولك كامل</p>
+  <p class="notice" id="notice"></p>
+
+  <section id="picker" class="picker">
+    <h2 class="picker__q" id="pickerQ">انت في سنة كام؟</h2>
     <div class="picker__grid" id="pickerGrid"></div>
   </section>
 
-  <!-- الموقع بعد الاختيار -->
   <section id="app" hidden>
-
-    <div class="topbar">
-      <div class="topbar__grade" id="topbarGrade"></div>
-      <button class="topbar__change" id="changeGrade" type="button">تغيير السنة</button>
+    <div class="bar">
+      <div class="bar__who" id="barWho"></div>
+      <button class="bar__back" id="backBtn" type="button">تغيير</button>
     </div>
 
     <section class="today" id="todayCard" aria-live="polite"></section>
 
-    <section class="exams" id="examsCard"></section>
+    <p class="examline" id="examLine"></p>
 
-    <div class="legend" id="legend"></div>
-
-    <div class="timeline" id="timeline"></div>
-
+    <ul class="days" id="daysList"></ul>
   </section>
 
 </main>
-
-<footer class="site-foot">
-  <p>الجدول رياضيات فقط · آخر تحديث: نسخة v7</p>
-</footer>
 
 <script src="data.js"></script>
 <script src="lessons.js"></script>
