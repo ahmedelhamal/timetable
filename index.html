@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=12">
 <style>
 .head__top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:524px;margin:0 auto 8px}
 .head__top .brand{margin:0;text-align:start}
@@ -43,6 +43,10 @@
   <p class="notice" id="notice"></p>
 
   <section id="picker" class="picker">
+    <button class="picker__back" id="pickerBack" type="button" hidden>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      رجوع للصفوف
+    </button>
     <h2 class="picker__q" id="pickerQ">انت في سنة كام؟</h2>
     <div class="picker__grid" id="pickerGrid"></div>
     <p class="hint" id="pickerHint"></p>
@@ -51,7 +55,10 @@
   <section id="app" hidden>
     <div class="bar">
       <div class="bar__who" id="barWho"></div>
-      <button class="bar__back" id="backBtn" type="button">تغيير</button>
+      <button class="bar__back" id="backBtn" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        رجوع للصفوف
+      </button>
     </div>
 
     <section class="today" id="todayCard" aria-live="polite"></section>
@@ -61,12 +68,17 @@
     <div class="progress" id="progress"></div>
 
     <ul class="days" id="daysList"></ul>
+
+    <button class="backlink" id="backBottom" type="button">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      رجوع واختيار صف تاني
+    </button>
   </section>
 
 </main>
 
 <script src="data.js?v=11"></script>
 <script src="lessons.js?v=11"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
