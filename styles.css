@@ -564,3 +564,151 @@ body.picking .picker{margin-top:14px}
   .today__hour{font-size:50px}
   .today__main{font-size:28px}
 }
+
+/* ===== مؤشر «الحصة النهاردة / الحصة الجاية» (إضافة) ===== */
+.today__nextTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.today__nextLbl{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:3px 11px;
+  border-radius:999px;
+  background:rgba(255,255,255,.22);
+  border:1px solid rgba(255,255,255,.28);
+  font-size:12px;
+  font-weight:800;
+}
+.today__nextNo{
+  font-size:12px;
+  font-weight:700;
+  opacity:.85;
+  white-space:nowrap;
+}
+.today__nextDate{
+  margin:8px 0 0;
+  font-size:17.5px;
+  font-weight:800;
+  line-height:1.4;
+}
+.today__nextWhat{
+  margin:2px 0 0;
+  font-size:14.5px;
+  font-weight:600;
+  line-height:1.55;
+  opacity:.95;
+}
+.today__nextNote{
+  margin:7px 0 0;
+  font-size:12.5px;
+  font-weight:700;
+  opacity:.9;
+}
+.day.is-past{opacity:.55}
+.day.is-past .day__date{color:var(--muted)}
+.day.is-next{
+  background:linear-gradient(90deg, color-mix(in srgb, var(--g2) 8%, white), #fff 72%);
+}
+.day__tick{
+  display:inline-grid;
+  place-items:center;
+  width:17px;
+  height:17px;
+  margin-inline-end:6px;
+  border-radius:50%;
+  background:color-mix(in srgb, var(--g1) 16%, white);
+  color:color-mix(in srgb, var(--g1) 85%, #0b2a25);
+  font-size:11px;
+  font-weight:900;
+  line-height:1;
+  vertical-align:middle;
+}
+.day__tag{
+  display:inline-block;
+  margin-inline-start:5px;
+  padding:1px 7px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:800;
+  line-height:1.6;
+  vertical-align:middle;
+}
+.day__tag--now{
+  background-image:linear-gradient(100deg,var(--g1),var(--g2));
+  color:#fff;
+}
+.day__tag--next{
+  background:color-mix(in srgb, var(--g2) 12%, white);
+  border:1px solid color-mix(in srgb, var(--g2) 30%, white);
+  color:color-mix(in srgb, var(--g2) 78%, #1e1b4b);
+}
+@media (max-width:399px){
+  .day__date{white-space:normal}
+  .day__tag{margin-inline-start:5px}
+}
+
+/* ===== رجوع واضح لقايمة الصفوف (إضافة) ===== */
+.bar__back{display:inline-flex;direction:rtl;align-items:center;gap:5px}
+.picker__back{
+  display:flex;
+  direction:rtl;
+  align-items:center;
+  gap:5px;
+  width:max-content;
+  margin:0 auto 14px;
+  padding:7px 15px;
+  font-family:inherit;
+  font-size:13.5px;
+  font-weight:800;
+  color:var(--ink);
+  background:#f6f8fc;
+  border:1px solid var(--line);
+  border-radius:999px;
+  cursor:pointer;
+  box-shadow:0 6px 16px -16px rgba(16,26,43,.6);
+  transition:transform .16s var(--ease), background .2s;
+}
+.picker__back:hover{background:#eef2f9}
+.picker__back:active{transform:scale(.96)}
+.backlink{
+  display:flex;
+  direction:rtl;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  margin:14px 0 0;
+  padding:13px 16px;
+  font-family:inherit;
+  font-size:14.5px;
+  font-weight:800;
+  color:var(--ink);
+  background:rgba(255,255,255,.92);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:var(--shadow-card);
+  cursor:pointer;
+  transition:transform .16s var(--ease), background .2s;
+}
+.backlink:hover{background:#fff}
+.backlink:active{transform:scale(.985)}
+
+/* ===== حالة «خلصت» لحصة النهاردة بعد ميعادها ===== */
+.today__passed{
+  display:inline-block;
+  padding:1px 9px;
+  border-radius:999px;
+  background:rgba(255,255,255,.22);
+  border:1px solid rgba(255,255,255,.3);
+  font-size:12.5px;
+  font-weight:800;
+}
+.day__tag--past{
+  background:color-mix(in srgb, var(--g1) 13%, white);
+  border:1px solid color-mix(in srgb, var(--g1) 26%, white);
+  color:color-mix(in srgb, var(--g1) 72%, #0b2a25);
+}
